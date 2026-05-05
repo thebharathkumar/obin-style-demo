@@ -1,0 +1,8 @@
+# Core dependencies
+pyyaml>=6.0
+
+# Trace viewer (only needed to run `streamlit run src/viewer.py`)
+streamlit>=1.30
+
+# Tests
+pytest>=7.0

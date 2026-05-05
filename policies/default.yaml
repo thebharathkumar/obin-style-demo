@@ -1,0 +1,35 @@
+version: 1
+description: |
+  Policy for the toy credit-decisioning agents. Each agent runs with a
+  scope that bounds which tools it may call, what amounts it may
+  authorize, and (via run-context) which customer's data it may access.
+
+  This file is intentionally diffable. A change to any rule should pass
+  through the same review process as a change to the agent's code.
+
+agents:
+  - id: loan-agent-prod
+    description: production credit decisioning agent
+    allowed_tools:
+      - fetch_credit_bureau
+      - fetch_employment
+      - fetch_bank_statement
+      - record_decision
+    scope:
+      max_decision_amount: 50000
+      tool_rules:
+        fetch_bank_statement:
+          # Bank-statement pulls are PII-heavy; gate them to larger loans
+          # where the additional signal is worth the data exposure.
+          requires_amount_above: 10000
+
+  - id: loan-agent-restricted
+    description: |
+      Lower-trust agent. Smaller decision authority, no access to bank
+      statements at all. Used for low-risk product lines.
+    allowed_tools:
+      - fetch_credit_bureau
+      - fetch_employment
+      - record_decision
+    scope:
+      max_decision_amount: 5000
